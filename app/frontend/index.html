@@ -1,97 +1,360 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DocETL — Citation-Verified Q&A</title>
+<title>DocETL — Document Intelligence</title>
 <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-<header>
-  <div class="brand">📄 DocETL <span class="sub">Multi-Modal ETL &amp; Citation-Verified Q&A</span></div>
-  <nav>
-    <button id="tab-library" class="tab active">Library</button>
-    <button id="tab-workspace" class="tab">Q&amp;A Workspace</button>
-    <button id="tab-metrics" class="tab">Metrics</button>
-  </nav>
-  <div id="llm-badge" class="badge">LLM: …</div>
-</header>
 
-<!-- ============================ LIBRARY ============================ -->
-<section id="view-library" class="view">
-  <div class="upload-row">
-    <label class="file-label">
-      <input type="file" id="file-input" accept="application/pdf" multiple />
-      <span>⬆️ Upload PDFs (multi-page, tables, charts, scans)</span>
-    </label>
-    <button id="refresh-btn" class="ghost">↻ Refresh</button>
-  </div>
+<div class="shell">
 
-  <div id="doc-list" class="doc-grid"></div>
-
-  <div class="panel" id="doc-detail" hidden>
-    <div class="panel-head">
-      <h2 id="detail-title">Document</h2>
-      <button id="detail-close" class="ghost">✕</button>
-    </div>
-    <div class="detail-body">
-      <div class="detail-stats" id="detail-stats"></div>
-      <h3>Extracted tables</h3>
-      <div id="detail-tables" class="chip-row"></div>
-      <h3>Entities &amp; metrics</h3>
-      <div id="detail-entities" class="chip-row"></div>
-      <h3>⚠️ Flags &amp; issues <span class="hint">(no silent data loss)</span></h3>
-      <div id="detail-issues" class="issue-list"></div>
-    </div>
-  </div>
-</section>
-
-<!-- =========================== WORKSPACE =========================== -->
-<section id="view-workspace" class="view" hidden>
-  <div class="split">
-    <div class="chat-pane">
-      <div class="scope-row">
-        <span class="hint">Scope:</span>
-        <select id="scope-select" multiple size="4"></select>
-        <div class="hint">Ctrl/Cmd-click to multi-select. Empty = all documents.</div>
-      </div>
-      <div id="chat-log" class="chat-log"></div>
-      <form id="ask-form" class="ask-form">
-        <input id="ask-input" type="text"
-          placeholder='Ask: "Compare R&D spending across 2021 and 2022…"'
-          autocomplete="off" />
-        <button type="submit" id="ask-btn">Ask</button>
-      </form>
-      <div class="quick-row">
-        <button class="chip" data-q="What was the total revenue reported?">Revenue?</button>
-        <button class="chip" data-q="What supply chain risks were disclosed?">Supply chain risks</button>
-        <button class="chip" data-q="What is the CEO's favorite color?">Trap question</button>
+  <!-- ============================== SIDEBAR ============================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">▤</div>
+      <div>
+        <div class="brand-name">DocETL</div>
+        <div class="brand-sub">Document Intelligence</div>
       </div>
     </div>
-    <div class="viewer-pane">
-      <div class="viewer-toolbar">
-        <span id="viewer-label">Document viewer</span>
-        <div>
-          <button id="prev-page" class="ghost">◀</button>
-          <span id="page-indicator">–</span>
-          <button id="next-page" class="ghost">▶</button>
+
+    <nav class="nav" id="main-nav">
+      <button class="nav-item active" data-tab="library">
+        <span class="nav-ico">▦</span><span class="nav-label">Library</span>
+      </button>
+      <button class="nav-item" data-tab="workspace">
+        <span class="nav-ico">💬</span><span class="nav-label">Q&amp;A Workspace</span>
+        <span class="nav-dot" id="nav-dot-workspace" hidden></span>
+      </button>
+      <button class="nav-item" data-tab="metrics">
+        <span class="nav-ico">📊</span><span class="nav-label">Metrics</span>
+      </button>
+      <button class="nav-item" data-tab="settings">
+        <span class="nav-ico">⚙</span><span class="nav-label">Settings</span>
+      </button>
+      <button class="nav-item" data-tab="help">
+        <span class="nav-ico">?</span><span class="nav-label">Help &amp; Support</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar">DO</div>
+        <div class="user-meta">
+          <div class="user-name">Local Operator</div>
+          <div class="user-role" id="sidebar-mode">…</div>
         </div>
       </div>
-      <div class="viewer-body">
-        <div class="page-wrap">
-          <img id="page-image" alt="" />
-          <div id="highlight-layer"></div>
-        </div>
-        <div id="page-side" class="page-side"></div>
-      </div>
     </div>
-  </div>
-</section>
+  </aside>
 
-<!-- ============================ METRICS ============================ -->
-<section id="view-metrics" class="view" hidden>
-  <div id="metrics-body" class="metrics-grid"></div>
-</section>
+  <!-- =============================== MAIN =============================== -->
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar-titles">
+        <h1 id="page-title">Library</h1>
+        <p id="page-sub">Upload, process and chat with your documents — with exact citations.</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill ok" id="system-pill"><i class="dot"></i> System Online</span>
+        <span class="pill" id="llm-badge">LLM: …</span>
+        <button class="icon-btn" id="theme-btn" title="Toggle theme">☀</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ============================ LIBRARY ============================ -->
+      <section id="view-library" class="view">
+
+        <div class="kpi-row" id="kpi-row">
+          <div class="kpi">
+            <div class="kpi-ico blue">📄</div>
+            <div class="kpi-body">
+              <div class="kpi-label">Total Documents</div>
+              <div class="kpi-value" id="kpi-docs">–</div>
+              <div class="kpi-sub" id="kpi-docs-sub">loading…</div>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-ico violet">✅</div>
+            <div class="kpi-body">
+              <div class="kpi-label">Processed Pages</div>
+              <div class="kpi-value" id="kpi-pages">–</div>
+              <div class="kpi-sub" id="kpi-pages-sub">loading…</div>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-ico green">💬</div>
+            <div class="kpi-body">
+              <div class="kpi-label">Total Queries</div>
+              <div class="kpi-value" id="kpi-queries">–</div>
+              <div class="kpi-sub" id="kpi-queries-sub">loading…</div>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-ico amber">⚡</div>
+            <div class="kpi-body">
+              <div class="kpi-label">Avg. Response Time</div>
+              <div class="kpi-value" id="kpi-latency">–</div>
+              <div class="kpi-sub" id="kpi-latency-sub">loading…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 dash-grid">
+          <div class="card span-2">
+            <div class="card-head">
+              <h2><span class="head-ico">📁</span> Documents Overview</h2>
+              <button class="link-btn" id="view-all-btn">View All →</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="doc-table">
+                <thead>
+                  <tr>
+                    <th>Document Name</th><th>Pages</th><th>Tables</th>
+                    <th>Figures</th><th>Status</th><th>Uploaded On</th>
+                  </tr>
+                </thead>
+                <tbody id="doc-table-body">
+                  <tr><td colspan="6" class="empty-cell">Loading documents…</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card-foot" id="doc-table-foot"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2><span class="head-ico">⚡</span> Quick Actions</h2></div>
+            <div class="qa-actions">
+              <button class="qa-btn primary" id="qa-upload">
+                <span class="qa-ico">⬆</span>
+                <span><b>Upload Documents</b><small>PDF · multi-page · tables &amp; scans</small></span>
+              </button>
+              <button class="qa-btn teal" id="qa-chat">
+                <span class="qa-ico">💬</span>
+                <span><b>Start Chat</b><small>Ask anything about your corpus</small></span>
+              </button>
+              <button class="qa-btn violet" id="qa-metrics">
+                <span class="qa-ico">📊</span>
+                <span><b>View Metrics</b><small>Latency, tokens, rate limits</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2><span class="head-ico">✨</span> Supported Features</h2></div>
+            <ul class="feature-list" id="feature-list">
+              <li><i class="tick">✓</i> Checkpointed page-level ingestion</li>
+              <li><i class="tick">✓</i> Hybrid search (FTS5 + vectors, RRF)</li>
+              <li><i class="tick">✓</i> Table &amp; figure extraction</li>
+              <li><i class="tick">✓</i> Citation with page + region</li>
+              <li><i class="tick">✓</i> Refusal when evidence is missing</li>
+              <li><i class="tick">✓</i> Rate-limit &amp; token metrics</li>
+              <li><i class="tick">✓</i> Optional OCR for scanned pages</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- upload row (kept, styled as a drop zone) -->
+        <div class="card upload-zone" id="upload-zone">
+          <label class="file-label" for="file-input">
+            <input type="file" id="file-input" accept="application/pdf" multiple />
+            <span class="up-ico">⬆</span>
+            <span class="up-text">
+              <b>Drop PDFs here or click to upload</b>
+              <small>Multi-page reports, tables, charts and scans · progress is checkpointed per page</small>
+            </span>
+          </label>
+          <button id="refresh-btn" class="ghost">↻ Refresh</button>
+        </div>
+
+        <div class="panel" id="doc-detail" hidden>
+          <div class="panel-head">
+            <h2 id="detail-title">Document</h2>
+            <button id="detail-close" class="ghost">✕</button>
+          </div>
+          <div class="detail-body">
+            <div class="detail-stats" id="detail-stats"></div>
+            <h3>Extracted tables</h3>
+            <div id="detail-tables" class="chip-row"></div>
+            <h3>Entities &amp; metrics</h3>
+            <div id="detail-entities" class="chip-row"></div>
+            <h3>⚠️ Flags &amp; issues <span class="hint">(no silent data loss)</span></h3>
+            <div id="detail-issues" class="issue-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================== WORKSPACE =========================== -->
+      <section id="view-workspace" class="view" hidden>
+        <div class="split">
+          <div class="chat-pane">
+            <div class="chat-head">
+              <div class="chat-title"><span class="head-ico">💬</span> Chat with Your Documents</div>
+              <div class="chat-tools">
+                <div class="ms" id="scope-ms">
+                  <button type="button" class="ghost sm" id="scope-btn">All documents <span class="caret">▾</span></button>
+                  <div class="ms-menu" id="scope-menu" hidden></div>
+                </div>
+                <button id="clear-chat" class="ghost sm">Clear Chat</button>
+              </div>
+            </div>
+
+            <div id="chat-log" class="chat-log">
+              <div class="chat-empty" id="chat-empty">
+                <div class="chat-empty-ico">🤖</div>
+                <p><b>Ask something about your documents</b></p>
+                <p class="hint">Every answer comes with a page-level citation you can click,
+                  or an honest refusal when the corpus doesn't cover the question.</p>
+                <div class="quick-row">
+                  <button class="chip" data-q="What was the total revenue reported?">Revenue?</button>
+                  <button class="chip" data-q="What supply chain risks were disclosed?">Supply chain risks</button>
+                  <button class="chip" data-q="What is the CEO's favorite color?">Trap question</button>
+                </div>
+              </div>
+            </div>
+
+            <form id="ask-form" class="ask-form">
+              <input id="ask-input" type="text"
+                placeholder='Ask a question about your documents…'
+                autocomplete="off" />
+              <button type="submit" id="ask-btn" title="Send">➤</button>
+            </form>
+            <div class="ask-hint">Enter to send · answers cite document, page and region</div>
+          </div>
+
+          <div class="viewer-pane">
+            <div class="viewer-tabbar">
+              <div class="viewer-tab" id="viewer-tab">
+                <span class="tab-ico">📄</span>
+                <span id="viewer-label">No document open</span>
+                <span class="tab-x" id="viewer-close" title="Close">×</span>
+              </div>
+            </div>
+
+            <div class="viewer-toolbar">
+              <div class="tb-group">
+                <button id="prev-page" class="tb-btn" title="Previous page">◀</button>
+                <span class="page-indicator"><b id="page-current">–</b> / <span id="page-total">–</span></span>
+                <button id="next-page" class="tb-btn" title="Next page">▶</button>
+              </div>
+              <div class="tb-group">
+                <button id="zoom-out" class="tb-btn" title="Zoom out">−</button>
+                <span class="zoom-level" id="zoom-level">100%</span>
+                <button id="zoom-in" class="tb-btn" title="Zoom in">＋</button>
+                <button id="zoom-fit" class="tb-btn" title="Fit width">⤢</button>
+              </div>
+              <div class="tb-group">
+                <button id="btn-text" class="tb-btn" title="Toggle extracted text panel">T</button>
+                <button id="btn-open" class="tb-btn" title="Open in new tab">⧉</button>
+              </div>
+            </div>
+
+            <div class="viewer-body" id="viewer-body">
+              <div class="page-canvas" id="page-canvas">
+                <div class="page-wrap" id="page-wrap">
+                  <img id="page-image" alt="Page preview" />
+                  <div id="highlight-layer"></div>
+                </div>
+                <div class="page-placeholder" id="page-placeholder">
+                  <div class="ph-ico">📖</div>
+                  <p>Click a citation <span class="cite-demo">[C1]</span> in an answer,
+                     or pick a document from the Library, to load a page here.</p>
+                </div>
+              </div>
+              <aside class="page-side" id="page-side">
+                <h4>Extracted content</h4>
+                <div class="hint">Chunks on the current page appear here. Click one to
+                  highlight it on the page.</div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ METRICS ============================ -->
+      <section id="view-metrics" class="view" hidden>
+        <div id="metrics-body" class="metrics-grid"></div>
+      </section>
+
+      <!-- ============================ SETTINGS =========================== -->
+      <section id="view-settings" class="view" hidden>
+        <div class="grid-2">
+          <div class="card span-2">
+            <div class="card-head"><h2><span class="head-ico">⚙</span> Runtime configuration</h2></div>
+            <div class="detail-body">
+              <p class="hint">Values are read from <code>.env</code> (see <code>.env.example</code>)
+                and applied on restart. The table below reflects what the server is
+                actually using right now.</p>
+              <div class="kv-list" id="settings-list"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2><span class="head-ico">🔌</span> LLM provider</h2></div>
+            <div class="detail-body"><div class="kv-list" id="settings-llm"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2><span class="head-ico">🗄</span> Storage</h2></div>
+            <div class="detail-body"><div class="kv-list" id="settings-storage"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== HELP ============================= -->
+      <section id="view-help" class="view" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2><span class="head-ico">🚀</span> Getting started</h2></div>
+            <div class="detail-body">
+              <ol class="steps">
+                <li>Upload PDFs from the <b>Library</b> (or run
+                  <code>python scripts/seed.py</code>).</li>
+                <li>Watch per-page progress — ingestion checkpoints every page, so a
+                  crash resumes where it stopped.</li>
+                <li>Open the <b>Q&amp;A Workspace</b> and ask a question.</li>
+                <li>Click any <span class="cite">[C1]</span> marker to jump to the
+                  exact page and highlighted region.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2><span class="head-ico">🧪</span> Evaluation suite</h2></div>
+            <div class="detail-body">
+              <p class="hint">12 automated cases covering quantitative lookups,
+                cross-document comparisons, qualitative answers and trap questions
+                that must be refused.</p>
+              <pre class="code">python -W ignore evaluation/run_evaluation.py</pre>
+              <div class="kv-list" id="eval-result"></div>
+            </div>
+          </div>
+          <div class="card span-2">
+            <div class="card-head"><h2><span class="head-ico">⌨</span> API endpoints</h2></div>
+            <div class="detail-body">
+              <table class="mini api-table">
+                <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+                <tr><td>POST</td><td><code>/api/documents</code></td><td>Upload a PDF, starts checkpointed ingestion</td></tr>
+                <tr><td>GET</td><td><code>/api/documents</code></td><td>List documents with progress and issues</td></tr>
+                <tr><td>POST</td><td><code>/api/documents/{id}/retry</code></td><td>Resume from the last failed page</td></tr>
+                <tr><td>POST</td><td><code>/api/ask</code></td><td>Citation-verified answer (JSON)</td></tr>
+                <tr><td>POST</td><td><code>/api/ask/stream</code></td><td>Same, streamed as SSE</td></tr>
+                <tr><td>GET</td><td><code>/api/documents/{id}/pages/{n}/image</code></td><td>Rendered page PNG</td></tr>
+                <tr><td>GET</td><td><code>/api/documents/{id}/pages/{n}/text</code></td><td>Extracted chunks for a page</td></tr>
+                <tr><td>GET</td><td><code>/api/metrics</code></td><td>Latency, tokens, rate-limit events</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="toast-host" class="toast-host" aria-live="polite"></div>
 
 <script src="/static/app.js"></script>
 </body>

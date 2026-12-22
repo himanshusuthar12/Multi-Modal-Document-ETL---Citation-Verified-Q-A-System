@@ -315,6 +315,43 @@ def metrics() -> dict:
     }
 
 
+@app.get("/api/config")
+def get_config() -> dict:
+    """Effective runtime configuration (never exposes API keys)."""
+    provider = llm.provider
+    models = {
+        "groq": config.GROQ_MODEL,
+        "openrouter": config.OPENROUTER_MODEL,
+        "gemini": config.GEMINI_MODEL,
+    }
+    return {
+        "storage": {
+            "database_path": config.DATABASE_PATH,
+            "upload_dir": config.UPLOAD_DIR,
+            "page_render_dir": config.PAGE_RENDER_DIR,
+        },
+        "ingestion": {
+            "concurrency": config.INGESTION_CONCURRENCY,
+            "max_unit_retries": config.MAX_UNIT_RETRIES,
+            "max_llm_chars_per_unit": config.MAX_LLM_CHARS_PER_UNIT,
+            "supported_extensions": sorted(config.SUPPORTED_EXTENSIONS),
+        },
+        "retrieval": {
+            "min_relevance_score": config.MIN_RELEVANCE_SCORE,
+            "min_term_coverage": config.MIN_TERM_COVERAGE,
+            "embedding_dim": config.EMBEDDING_DIM,
+            "embedding_mode": "api" if config.EMBEDDING_API_BASE else "local deterministic",
+        },
+        "llm": {
+            "rpm_limit": config.LLM_RPM,
+            "provider": provider,
+            "available": llm.available,
+            "model": models.get(provider or ""),
+            "mode": "generative" if llm.available else "extractive (no key configured)",
+        },
+    }
+
+
 @app.get("/api/retrieve")
 def debug_retrieve(q: str, doc_id: str | None = None, top_k: int = 8) -> list[dict]:
     evidence = retriever.retrieve(q, doc_ids=[doc_id] if doc_id else None, top_k=top_k)
