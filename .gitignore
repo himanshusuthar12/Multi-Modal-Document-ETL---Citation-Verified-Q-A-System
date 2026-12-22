@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets — never commit real API keys
+.env
+
+# Runtime data: SQLite database, uploaded PDFs, rendered page images.
+# All of it is regenerable (scripts/generate_samples.py + scripts/seed.py),
+# and the DB contains ingested document text, so keep the whole folder out.
+data/
+
+# Server output from running `python run.py` in the background
+server.log
+server.err
+*.log
+
+# Test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Editor / OS noise
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Ad-hoc evaluation output
+evaluation/out*.json

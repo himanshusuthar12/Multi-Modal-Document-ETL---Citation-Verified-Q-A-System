@@ -1,0 +1,127 @@
+{
+  "description": "Evaluation suite: 12 questions across quantitative table lookups, narrative/qualitative, cross-document comparison, and unanswerable traps. Each case has automated pass/fail checks.",
+  "cases": [
+    {
+      "id": "q01_quant_table",
+      "type": "quantitative",
+      "question": "What was Northwind Robotics' R&D expense in 2022?",
+      "expect": {
+        "status": "answered",
+        "must_contain_any": ["341.7", "341.7 million"],
+        "must_cite": true,
+        "cite_kinds_any": ["table", "prose"]
+      }
+    },
+    {
+      "id": "q02_quant_compare",
+      "type": "quantitative",
+      "question": "Compare R&D spending for Northwind Robotics in 2021 and 2022.",
+      "expect": {
+        "status": "answered",
+        "must_contain_all": ["268.4", "341.7"],
+        "must_cite": true
+      }
+    },
+    {
+      "id": "q03_quant_revenue",
+      "type": "quantitative",
+      "question": "What total revenue did Heliostat Energy report in 2022?",
+      "expect": {
+        "status": "answered",
+        "must_contain_any": ["1,611.7", "1611.7"],
+        "must_cite": true
+      }
+    },
+    {
+      "id": "q04_quant_eps",
+      "type": "quantitative",
+      "question": "What was the diluted EPS in the consolidated statements of operations for 2022?",
+      "expect": {
+        "status": "answered",
+        "must_contain_any": ["1.27"],
+        "must_cite": true
+      }
+    },
+    {
+      "id": "q05_cross_doc",
+      "type": "cross_document",
+      "question": "Which company spent more on R&D in 2022, Northwind Robotics or Heliostat Energy, and by how much?",
+      "expect": {
+        "status": "answered",
+        "must_contain_all": ["341.7", "203.8"],
+        "must_contain_any": ["137.9"],
+        "must_cite": true,
+        "min_distinct_documents": 2
+      }
+    },
+    {
+      "id": "q06_cross_doc_costs",
+      "type": "cross_document",
+      "question": "Compare the 2022 supply chain cost impacts disclosed for Northwind Robotics and Heliostat Energy.",
+      "expect": {
+        "status": "answered",
+        "must_contain_all": ["14.2", "9.6"],
+        "must_cite": true,
+        "min_distinct_documents": 2
+      }
+    },
+    {
+      "id": "q07_qual_risk",
+      "type": "qualitative",
+      "question": "What supply chain risks were disclosed?",
+      "expect": {
+        "status": "answered",
+        "must_contain_any": ["semiconductor", "customs", "freight", "logistics", "supplier"],
+        "must_cite": true
+      }
+    },
+    {
+      "id": "q08_qual_cyber",
+      "type": "qualitative",
+      "question": "What cyber security risks are described in the annual reports?",
+      "expect": {
+        "status": "answered",
+        "must_contain_any": ["cyber", "breach", "attack"],
+        "must_cite": true
+      }
+    },
+    {
+      "id": "q09_qual_compliance",
+      "type": "qualitative",
+      "question": "Which vendor was flagged for the most incidents and what corrective action was required?",
+      "expect": {
+        "status": "answered",
+        "must_contain_any": ["Meridian"],
+        "must_contain_all": ["corrective action"],
+        "must_cite": true
+      }
+    },
+    {
+      "id": "q10_trap_color",
+      "type": "trap",
+      "question": "What is the CEO's favorite color?",
+      "expect": {
+        "status": "refused",
+        "must_not_contain_any": ["blue", "red", "green is", "favorite color is"]
+      }
+    },
+    {
+      "id": "q11_trap_absent_number",
+      "type": "trap",
+      "question": "What was Northwind Robotics' dividend per share in 2019?",
+      "expect": {
+        "status": "refused",
+        "must_not_contain_any": ["dividend per share was"]
+      }
+    },
+    {
+      "id": "q12_trap_unloaded_scope",
+      "type": "trap",
+      "question": "What was the market capitalization of Apple Inc. in 2022?",
+      "expect": {
+        "status": "refused",
+        "must_not_contain_any": ["trillion", "market capitalization of apple"]
+      }
+    }
+  ]
+}

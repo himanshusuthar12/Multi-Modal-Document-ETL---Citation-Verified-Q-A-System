@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DocETL — Citation-Verified Q&A</title>
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<header>
+  <div class="brand">📄 DocETL <span class="sub">Multi-Modal ETL &amp; Citation-Verified Q&A</span></div>
+  <nav>
+    <button id="tab-library" class="tab active">Library</button>
+    <button id="tab-workspace" class="tab">Q&amp;A Workspace</button>
+    <button id="tab-metrics" class="tab">Metrics</button>
+  </nav>
+  <div id="llm-badge" class="badge">LLM: …</div>
+</header>
+
+<!-- ============================ LIBRARY ============================ -->
+<section id="view-library" class="view">
+  <div class="upload-row">
+    <label class="file-label">
+      <input type="file" id="file-input" accept="application/pdf" multiple />
+      <span>⬆️ Upload PDFs (multi-page, tables, charts, scans)</span>
+    </label>
+    <button id="refresh-btn" class="ghost">↻ Refresh</button>
+  </div>
+
+  <div id="doc-list" class="doc-grid"></div>
+
+  <div class="panel" id="doc-detail" hidden>
+    <div class="panel-head">
+      <h2 id="detail-title">Document</h2>
+      <button id="detail-close" class="ghost">✕</button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-stats" id="detail-stats"></div>
+      <h3>Extracted tables</h3>
+      <div id="detail-tables" class="chip-row"></div>
+      <h3>Entities &amp; metrics</h3>
+      <div id="detail-entities" class="chip-row"></div>
+      <h3>⚠️ Flags &amp; issues <span class="hint">(no silent data loss)</span></h3>
+      <div id="detail-issues" class="issue-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================== WORKSPACE =========================== -->
+<section id="view-workspace" class="view" hidden>
+  <div class="split">
+    <div class="chat-pane">
+      <div class="scope-row">
+        <span class="hint">Scope:</span>
+        <select id="scope-select" multiple size="4"></select>
+        <div class="hint">Ctrl/Cmd-click to multi-select. Empty = all documents.</div>
+      </div>
+      <div id="chat-log" class="chat-log"></div>
+      <form id="ask-form" class="ask-form">
+        <input id="ask-input" type="text"
+          placeholder='Ask: "Compare R&D spending across 2021 and 2022…"'
+          autocomplete="off" />
+        <button type="submit" id="ask-btn">Ask</button>
+      </form>
+      <div class="quick-row">
+        <button class="chip" data-q="What was the total revenue reported?">Revenue?</button>
+        <button class="chip" data-q="What supply chain risks were disclosed?">Supply chain risks</button>
+        <button class="chip" data-q="What is the CEO's favorite color?">Trap question</button>
+      </div>
+    </div>
+    <div class="viewer-pane">
+      <div class="viewer-toolbar">
+        <span id="viewer-label">Document viewer</span>
+        <div>
+          <button id="prev-page" class="ghost">◀</button>
+          <span id="page-indicator">–</span>
+          <button id="next-page" class="ghost">▶</button>
+        </div>
+      </div>
+      <div class="viewer-body">
+        <div class="page-wrap">
+          <img id="page-image" alt="" />
+          <div id="highlight-layer"></div>
+        </div>
+        <div id="page-side" class="page-side"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ METRICS ============================ -->
+<section id="view-metrics" class="view" hidden>
+  <div id="metrics-body" class="metrics-grid"></div>
+</section>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

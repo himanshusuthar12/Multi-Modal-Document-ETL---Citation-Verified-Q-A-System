@@ -1,0 +1,18 @@
+# Core web framework
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+pydantic>=2.7.0
+
+# PDF / multi-modal extraction
+pymupdf>=1.24.0
+
+# Optional OCR for scanned pages (graceful fallback if missing)
+pytesseract>=0.3.10
+Pillow>=10.3.0
+
+# HTTP client for free-tier LLM APIs (Groq / OpenRouter / Gemini-compatible)
+httpx>=0.27.0
+
+# Evaluation + tests
+pytest>=8.2.0
