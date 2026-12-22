@@ -6,6 +6,24 @@ those documents — but it has to be able to show you exactly where the answer
 came from. Page number, and the table or figure region if that's what it used.
 If it can't back a claim up, it says it doesn't know instead of guessing.
 
+## Screenshots
+
+**Library** — KPI cards up top, the document table underneath, quick actions
+and the upload drop zone on the right:
+
+![Library dashboard](docs/library.jpg)
+
+**Q&A Workspace** — split screen: the answer and its citations on the left,
+the cited page loaded on the right with the source region highlighted:
+
+![Q&A workspace with citation viewer](docs/workspace.jpg)
+
+**Metrics** — latency, token usage and rate-limit events per endpoint:
+
+![Metrics view](docs/metrics.jpg)
+
+The `Settings` and `Help & Support` views are in `docs/` as well.
+
 ## What's in here
 
 - **Checkpointed ingestion.** Each page is its own unit of work with its own

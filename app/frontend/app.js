@@ -386,7 +386,7 @@ function applyZoom() {
   const canvas = $("#page-canvas");
   const img = $("#page-image");
   if (!canvas || !img) return;
-  const avail = Math.max(240, canvas.clientWidth - 36);
+  const avail = Math.max(160, canvas.clientWidth - 36);
   img.style.width = Math.round((avail * zoom) / 100) + "px";
   $("#zoom-level").textContent = zoom + "%";
 }
@@ -559,7 +559,6 @@ function fmtDate(s) {
     if (isNaN(d.getTime())) return String(s);
     return d.toLocaleString(undefined, {
       month: "short", day: "numeric", year: "numeric",
-      hour: "numeric", minute: "2-digit",
     });
   } catch (_) { return String(s); }
 }
